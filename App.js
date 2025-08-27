@@ -29,6 +29,8 @@ export default function App() {
     }
   };
 
+  
+
   return (
     <View style={styles.container}>
       <View style={styles.topBar}>
@@ -60,13 +62,15 @@ export default function App() {
         renderItem={({ item }) => (
           <View key={item.id} style={styles.taskItem}>
             <Text>{item.text}</Text>
-            <TouchableOpacity>🗑️</TouchableOpacity>
+            <TouchableOpacity>
+              <Text>🗑️</Text>
+            </TouchableOpacity>
           </View>
         )}
         ListEmptyComponent={() => (
           <Text style={styles.emptyListText}>
             {}
-            {/*Nenhuma tarefa adicionada ainda.*/}
+            Nenhuma tarefa adicionada ainda.*/
           </Text>
         )}
         contentContainerStyle={styles.flatListContent}
