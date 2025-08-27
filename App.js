@@ -1,14 +1,34 @@
 import { StatusBar } from "expo-status-bar";
 import {
   FlatList,
+  Keyboard,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useState } from "react";
 
 export default function App() {
+  const [tasks, setTask] = useState([]); //estado para amarzenar a lista de tarefas
+  const [newTask, setNewTask] = useState(""); //estado para o texto da nova tarefa
+
+  const addTask = () => {
+    if (newTask.trim().length > 0) {
+      //Garante que a tarefa nao esteja vazia
+      setTask((prevTasks) => [
+        ...prevTasks,
+        { id: Date.now().toString(), text: newTask.trim(), completed: false }, //cria uma nova tarefa com id unico
+      ]);
+      setNewTask("");
+      Keyboard.dismiss();
+    } else {
+      Alert.alert("Atenção", "Por favor, digite uma tarefa.");
+    }
+  };
+
   return (
     <View style={styles.container}>
       <View style={styles.topBar}>
@@ -22,8 +42,11 @@ export default function App() {
         <TextInput
           style={styles.input}
           placeholder="Adicionar nova tarefa..."
+          value={newTask}
+          onChangeText={setNewTask}
+          onSubmitEditing={addTask} //adiciona a tarefa ao pressionar enter no teclado
         />
-        <TouchableOpacity style={styles.addButton}>
+        <TouchableOpacity style={styles.addButton} onPress={addTask}>
           <Text style={styles.buttonText}>Adicionar</Text>
         </TouchableOpacity>
       </View>
@@ -32,9 +55,18 @@ export default function App() {
 
       <FlatList
         style={styles.flatList}
+        data={tasks}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => (
+          <View key={item.id} style={styles.taskItem}>
+            <Text>{item.text}</Text>
+            <TouchableOpacity>🗑️</TouchableOpacity>
+          </View>
+        )}
         ListEmptyComponent={() => (
           <Text style={styles.emptyListText}>
-            Nenhuma tarefa adicionada ainda.
+            {}
+            {/*Nenhuma tarefa adicionada ainda.*/}
           </Text>
         )}
         contentContainerStyle={styles.flatListContent}
